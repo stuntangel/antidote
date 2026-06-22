@@ -27,6 +27,8 @@ in
     pkgs.cmake # vterm
     pkgs.emacs-lsp-booster
     pkgs.libvterm-neovim
+    pkgs.matugen
+    pkgs.wl-clipboard
     update-straight-lockfile
   ];
 
@@ -45,6 +47,16 @@ in
   xdg.configFile = {
     "emacs/early-init.el".source = ./early-init.el;
     "emacs/init.el".source = ./init.el;
+    "emacs/matugen-gypsum.el".source = ./matugen-gypsum.el;
     "emacs/straight/versions/default.el".source = ./default.el;
+    "matugen/templates/emacs-colors.tpl".source = ./templates/emacs-colors.tpl;
+    "matugen/config.toml".text = ''
+      [config]
+
+      [templates.emacs-colors]
+      mode = "Dark"
+      input_path = "${config.xdg.configHome}/matugen/templates/emacs-colors.tpl"
+      output_path = "${config.xdg.configHome}/emacs/matugen-colors.conf"
+    '';
   };
 }

@@ -21,6 +21,21 @@
 (straight-use-package 'use-package)
 (setq straight-use-package-by-default t)
 
+(use-package straight-overview
+  :straight (:host github :repo "alberti42/straight-overview")
+  :commands (straight-overview)
+  :custom (straight-overview-show 'all))
+
+(use-package gypsum
+  :straight (:host github :repo "davidhmartin/gypsum"))
+
+;;; Matugen + Gypsum integration
+
+(load (expand-file-name "matugen-gypsum"
+                        (file-name-directory load-file-name))
+      nil 'nomessage)
+(matugen-gypsum-mode 1)
+
 ;;; Custom functions
 
 (defun my/clipboard-copy-with-pbcopy (text)
@@ -116,5 +131,5 @@
 (global-set-key (kbd "C-a") #'my-move-beginning-of-line)
 (global-set-key (kbd "C-z") #'my-undo)
 (global-set-key (kbd "C-S-z") #'my-redo)
-(global-set-key (kbd "s-c") #'my/clipboard-copy-region)
-(global-set-key (kbd "s-v") #'my/clipboard-yank)
+(global-set-key (kbd "C-S-c") #'my/clipboard-copy-region)
+(global-set-key (kbd "C-S-v") #'my/clipboard-yank)
