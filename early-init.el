@@ -1,0 +1,46 @@
+;;; -*- lexical-binding: t; no-byte-compile: t -*-
+;;
+;; This is Roots. This early-init file sets a few initial settings, enables the
+;; Emacs package manager, `use-package' (declarative macro for configuring
+;; packages), and some organizational packages for init-directory housekeeping.
+;;
+;; Requires Emacs 30+ with native compilation and treesitter.
+;;
+;; Hacks and optimizations
+;; ----------------------------------------------------
+(let ((file-name-handler-alist-old file-name-handler-alist))
+  (add-hook 'after-init-hook
+            (lambda ()
+              (setq gc-cons-threshold (* 1024 1024 20))
+              (setq file-name-handler-alist file-name-handler-alist-old))
+            100)
+  (setq gc-cons-threshold most-positive-fixnum)
+  (setq file-name-handler-alist nil))
+(setq inhibit-default-init t)
+(setq load-prefer-newer t)
+
+;; don't redisplay during init
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq-default inhibit-redisplay nil)
+            (setq-default inhibit-message nil)))
+(setq inhibit-redisplay t)
+(setq inhibit-message t)
+
+(dolist (parameter '(menu-bar-lines tool-bar-lines vertical-scroll-bars))
+  (push `(,parameter . nil) default-frame-alist))
+
+;; Organization
+;; ----------------------------------------------------
+(dolist (dir '("var" "etc"))
+  (let ((dir (locate-user-emacs-file dir)))
+    (unless (file-directory-p dir) (make-directory dir))))
+
+(startup-redirect-eln-cache
+ (locate-user-emacs-file "var/eln-cache"))
+
+(setq custom-file (locate-user-emacs-file "var/custom.el"))
+
+;; Disable package.el (using straight.el instead)
+;; ----------------------------------------------------
+(setq package-enable-at-startup nil)

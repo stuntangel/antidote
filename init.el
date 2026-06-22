@@ -1,0 +1,120 @@
+(prefer-coding-system 'utf-8)
+
+;;; Packages
+
+(defvar bootstrap-version)
+(let ((bootstrap-file
+       (expand-file-name
+        "straight/repos/straight.el/bootstrap.el"
+        (or (bound-and-true-p straight-base-dir)
+            user-emacs-directory)))
+      (bootstrap-version 7))
+  (unless (file-exists-p bootstrap-file)
+    (with-current-buffer
+        (url-retrieve-synchronously
+         "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
+         'silent 'inhibit-cookies)
+      (goto-char (point-max))
+      (eval-print-last-sexp)))
+  (load bootstrap-file nil 'nomessage))
+
+(straight-use-package 'use-package)
+(setq straight-use-package-by-default t)
+
+;;; Custom functions
+
+(defun my/clipboard-copy-with-pbcopy (text)
+  (let ((process-connection-type nil))
+    (let ((proc (start-process "pbcopy" "*Messages*" "pbcopy")))
+      (process-send-string proc text)
+      (process-send-eof proc))))
+
+(defun my/clipboard-paste-with-pbpaste ()
+  (shell-command-to-string "pbpaste"))
+
+(defun my/clipboard-copy-with-wl-copy (text)
+  (let* ((default-directory "/")
+         (proc (make-process :name "wl-copy"
+                             :buffer nil
+                             :command '("wl-copy" "-n")
+                             :connection-type 'pipe
+                             :noquery t)))
+    (process-send-string proc text)
+    (process-send-eof proc)))
+
+(defun my/clipboard-paste-with-wl-paste ()
+  (let ((default-directory "/"))
+    (with-temp-buffer
+      (call-process "wl-paste" nil t nil "-n" "-t" "text/plain;charset=utf-8")
+      (unless (= (point-min) (point-max))
+        (buffer-string)))))
+
+(defun my/clipboard-copy-text (text)
+  "Copy TEXT to the system clipboard without touching the kill ring."
+  (cond
+   ((and (eq system-type 'darwin) (executable-find "pbcopy"))
+    (my/clipboard-copy-with-pbcopy text))
+   ((executable-find "wl-copy")
+    (my/clipboard-copy-with-wl-copy text))
+   (t
+    (user-error "No system clipboard copy command available"))))
+
+(defun my/clipboard-paste-text ()
+  "Return text from the system clipboard without touching the kill ring."
+  (cond
+   ((and (eq system-type 'darwin) (executable-find "pbpaste"))
+    (my/clipboard-paste-with-pbpaste))
+   ((executable-find "wl-paste")
+    (my/clipboard-paste-with-wl-paste))
+   (t
+    (user-error "No system clipboard paste command available"))))
+
+(defun my/clipboard-copy-region (beg end)
+  "Copy the active region to the system clipboard only."
+  (interactive "r")
+  (unless (use-region-p)
+    (user-error "No active region"))
+  (my/clipboard-copy-text (buffer-substring-no-properties beg end))
+  (deactivate-mark)
+  (message "Copied region to system clipboard"))
+
+(defun my/clipboard-yank ()
+  "Insert text from the system clipboard without using the kill ring."
+  (interactive)
+  (let ((text (my/clipboard-paste-text)))
+    (if (and text (< 0 (length text)))
+        (insert text)
+      (message "System clipboard is empty"))))
+
+(defun my-move-beginning-of-line ()
+  "Move point to indentation, or to beginning of line if already there."
+  (interactive "^")
+  (let ((orig-point (point)))
+    (back-to-indentation)
+    (when (= orig-point (point))
+      (move-beginning-of-line 1))))
+
+(defun my-undo-redo-transient-map ()
+  "Activate a transient map for chaining undo/redo with u/r."
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "u") #'my-undo)
+    (define-key map (kbd "r") #'my-redo)
+    (set-transient-map map t)))
+
+(defun my-undo ()
+  (interactive)
+  (undo)
+  (my-undo-redo-transient-map))
+
+(defun my-redo ()
+  (interactive)
+  (undo-redo)
+  (my-undo-redo-transient-map))
+
+;;; Keybindings
+
+(global-set-key (kbd "C-a") #'my-move-beginning-of-line)
+(global-set-key (kbd "C-z") #'my-undo)
+(global-set-key (kbd "C-S-z") #'my-redo)
+(global-set-key (kbd "s-c") #'my/clipboard-copy-region)
+(global-set-key (kbd "s-v") #'my/clipboard-yank)
