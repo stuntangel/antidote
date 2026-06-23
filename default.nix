@@ -7,6 +7,8 @@ let
     in
       "emacsclient --create-frame --alternate-editor='${alternative}'";
 
+  claude-agent-acp = import ./claude-agent-acp.nix { inherit pkgs; };
+
   update-straight-lockfile = pkgs.writeShellApplication {
     name = "update-straight-lockfile";
     runtimeInputs = [ config.programs.emacs.package pkgs.home-manager pkgs.jujutsu ];
@@ -24,6 +26,7 @@ let
 in
 {
   home.packages = [
+    claude-agent-acp
     pkgs.cmake # vterm
     pkgs.emacs-lsp-booster
     pkgs.libvterm-neovim

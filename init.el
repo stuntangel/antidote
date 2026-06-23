@@ -26,8 +26,22 @@
   :commands (straight-overview)
   :custom (straight-overview-show 'all))
 
+
+(use-package ytr
+  :straight (:host github :repo "xenodium/ytr"))
+
 (use-package gypsum
   :straight (:host github :repo "davidhmartin/gypsum"))
+
+(use-package agent-shell
+  :straight (:host github :repo "xenodium/agent-shell")
+  :custom
+  (agent-shell-anthropic-authentication
+   (agent-shell-anthropic-make-authentication :login t))
+  :config
+  (setq agent-shell-anthropic-claude-environment
+        (agent-shell-make-environment-variables
+         "CLAUDE_CODE_EXECUTABLE" (executable-find "claude"))))
 
 ;;; Matugen + Gypsum integration
 
