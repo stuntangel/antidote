@@ -34,6 +34,7 @@
           pkgs.git
           pkgs.mpv
           pkgs.yt-dlp
+          pkgs.emacsPackages.nerd-icons
         ];
 
         shellHook = ''

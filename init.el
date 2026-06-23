@@ -26,12 +26,42 @@
   :commands (straight-overview)
   :custom (straight-overview-show 'all))
 
-
 (use-package ytr
   :straight (:host github :repo "xenodium/ytr"))
 
-(use-package gypsum
-  :straight (:host github :repo "davidhmartin/gypsum"))
+(use-package grease
+  :straight (:host github :repo "mwac-dev/grease.el")
+  :commands (grease-open grease-toggle grease-here)
+  :init
+  ;; Icons (requires nerd-icons package)
+  (setq grease-use-icons t)              ; Set to nil to disable icons
+
+  ;; Sorting options
+  (setq grease-sort-method 'type)        ; Default sort method
+  ;; Available methods:
+  ;;   'type      - Directories first, then files (default)
+  ;;   'name      - Alphabetical by name
+  ;;   'size      - By file size (smallest first)
+  ;;   'size-desc - By file size (largest first)
+  ;;   'date      - By modification date (oldest first)
+  ;;   'date-desc - By modification date (newest first)
+  ;;   'extension - By file extension
+
+  (setq grease-sort-directories-first t) ; Always show dirs first (for non-type sorts)
+
+  ;; Hidden files
+  (setq grease-show-hidden nil)          ; Set to t to show dotfiles by default
+
+  ;; Preview window
+  (setq grease-preview-window-width 0.4) ; Preview takes 40% of frame width
+  (setq grease-preview-writable nil)     ; Set to t to make file previews editable
+
+  ;; Confirmations
+  (setq grease-skip-confirm-for-simple-edits nil)
+  ;; When set to t, saves simple edits without asking first.
+  ;; Simple edits: no deletes, up to 5 creates, up to 1 copy,
+  ;; and up to 1 move/rename on the same local/remote filesystem.
+  )
 
 (use-package agent-shell
   :straight (:host github :repo "xenodium/agent-shell")
@@ -42,6 +72,9 @@
   (setq agent-shell-anthropic-claude-environment
         (agent-shell-make-environment-variables
          "CLAUDE_CODE_EXECUTABLE" (executable-find "claude"))))
+
+(use-package gypsum
+  :straight (:host github :repo "davidhmartin/gypsum"))
 
 ;;; Matugen + Gypsum integration
 
